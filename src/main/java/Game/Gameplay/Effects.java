@@ -72,7 +72,15 @@ public class Effects extends DrawableObject {
             }
 
         }else{
-            entity.health = Math.min(entity.health+1, entity.maxHealth);
+            switch (effect){
+                case "Health"    : if(!isActivated) {isActivated=true; entity.health +=power;} break;
+                case "MaxHealth" : if(!isActivated) {isActivated=true; entity.hpBonus+=power;} break;
+                case "Attack"    : if(!isActivated) {isActivated=true; entity.atBonus+=power;} break;
+                case "Defence"   : if(!isActivated) {isActivated=true; entity.dfBonus+=power;} break;
+                case "Mana"      : if(!isActivated) {isActivated=true; entity.mpBonus+=power;} break;
+
+            }
+            //entity.health = Math.min(entity.health+1, entity.maxHealth);
         }
         entity.mana = Math.min(entity.mana, entity.getMp());
         entity.health = Math.min(entity.health, entity.getHp());

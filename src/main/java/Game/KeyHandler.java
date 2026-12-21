@@ -4,7 +4,7 @@ import java.awt.event.*;
 
 public class KeyHandler implements KeyListener, MouseListener,MouseMotionListener {
 
-    public boolean upPressed,downPressed,leftPressed,rightPressed,lMousePressed,mouseMoving;
+    public boolean upPressed,downPressed,leftPressed,rightPressed,lMousePressed,fullScreen=false;
     public int lastPressX,lastPressY,curX,curY,dragToX,dragToY,lastX,lastY;
 
     @Override
@@ -26,6 +26,9 @@ public class KeyHandler implements KeyListener, MouseListener,MouseMotionListene
         }
         if (code == KeyEvent.VK_D){
             rightPressed = true;
+        }
+        if (code == KeyEvent.VK_F11){
+            fullScreen = !fullScreen;
         }
     }
 

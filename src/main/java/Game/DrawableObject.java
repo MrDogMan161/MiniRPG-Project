@@ -64,16 +64,24 @@ public abstract class DrawableObject {
                 case "Fire Scroll"        -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/fireScroll.png")));
                 case "Icicle"             -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/icicle.png")));
                 case "Magic Crystal"      -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/magicCrystal.png")));
+                case "Magic Book"         -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/magicBook.png")));
+                case "Magic Eye"          -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/magicEye.png")));
+                case "Silver Blade"       -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/silverBlade.png")));
+                case "Silver Necklace"    -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/silverNecklace.png")));
+
                 // GUI Components
                 case "ActionBook"   -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/actionBookFolder/actionBook.png")));
                 case "ButtonSkip"   -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/icons/skip.png")));
                 case "SignUI"       -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/signUI.png")));
-                case "SignUIA"       -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/signUIA.png")));
+                case "SignUIA"      -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/signUIA.png")));
+                case "Cog"          -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/icons/cog.png")));
 
                 case "SwordIcon"    -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/actionBookFolder/swordIcon.png")));
                 case "HealthIcon"   -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/actionBookFolder/hpIcon.png")));
                 case "ManaIcon"     -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/actionBookFolder/manaIcon.png")));
                 case "DefenceIcon"  -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/actionBookFolder/defenceIcon.png")));
+                case "SkillIcon"    -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/icons/skillIcon.png")));
+
 
                 case "SwordIcon8"    -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/chars/swordIcon.png")));
                 case "HealthIcon8"   -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/chars/hpIcon.png")));
@@ -89,8 +97,6 @@ public abstract class DrawableObject {
                 case "MapBackground"-> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/mapBackground.png")));
                 case "ScrollBut"    -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/scrollBut.png")));
 
-                //case "BridgeD"      -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/bridgeD.png")));
-                case "MapTower"     -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/towerIconMap.png")));
                 case "MapEnemy"     -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/mapEnemy.png")));
                 case "MapHeal"      -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/mapHeal.png")));
                 case "MapEvent"     -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/mapEvent.png")));
@@ -99,8 +105,9 @@ public abstract class DrawableObject {
                 case "MapHealC"     -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/mapHealC.png")));
                 case "MapEventC"    -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/mapEventC.png")));
                 case "MapShopC"     -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/mapShopC.png")));
+                case "MapBoss"      -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/event/mapBoss.png")));
 
-                default -> {System.out.println("Something wong " + name);yield null;}
+                default -> {yield null;}
             };
         } catch (IOException e) {
             throw new RuntimeException(e);
@@ -122,12 +129,19 @@ public abstract class DrawableObject {
     public void update(){
         this.x += velX;
         this.y += velY;
+        savePrevious();
     }
     public void savePrevious(){
         prevX = x;
         prevY = y;
     }
 
+    public void updateSIZE(double mlt){
+        this.x = (int) (this.x * mlt);
+        this.y = (int) (this.y * mlt);
+        this.width = (int) (this.width * mlt);
+        this.height = (int) (this.height * mlt);
+    }
     public void setVisible(boolean visible){this.visible = visible;}
     public boolean haveImage(){return image!=null;}
     public int getX(){return x;}

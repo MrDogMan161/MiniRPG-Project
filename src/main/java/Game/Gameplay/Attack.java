@@ -8,7 +8,7 @@ public class Attack {
     public String effect;
     public AttackType curType;
 
-    enum AttackType{
+    public enum AttackType{
         MELEE,RANGE,MAGIC,BUFF,DEBUFF,SPEC,FIRE,WATER,GROUND,HOLY,DARK,POISON,NORMAL
     }
 
@@ -50,12 +50,13 @@ public class Attack {
     // an Actual Game.Attack method
     public void doAttack(Entity user,Entity enemy){
         if(user.CheckDead()){return;}
-        if(user.getClass().getName().equals("Player") && user.mana==1 && manaUse>1){((Player)user).activateArtifacts(1);}
+        if(user.getClass().getSimpleName().equals("Player") ){((Player)user).activateArtifacts(1);}
         if(user.mana<manaUse){return;}
         if(this.curType == AttackType.SPEC){
             switch (this.name){
-                case "Undead Summon" : user.gp.spawnEnemy("Zombie",5); break;
-                case "Bat Summon"    : user.gp.spawnEnemy("EyeMonster",5); break;
+                case "Undead Summon" : user.gp.spawnEnemy("Zombie",1); break;
+                case "Bat Summon"    : user.gp.spawnEnemy("EyeMonster",1); break;
+                case "Split"         : user.gp.spawnEnemy("EyeMonster",2); user.health=0; break;
             }
             return;
         }
@@ -82,18 +83,19 @@ public class Attack {
          switch (name){
              case "Warrior" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("Sword Slash", AttackType.MELEE, 1, 0,  "", 0); break;
-                     //case 1 : toReturn = new Attack("Fire Slash",  AttackType.FIRE, 1, 0,  "Fire", 2); break;
-                     //case 2 : toReturn = new Attack("Freeze Slash",AttackType.WATER, 1, 0,  "Freeze", 1); break;
+                     case 0 : toReturn = new Attack("Sword Slash", AttackType.MELEE, 1, 1,  "", 0); break;
+
                      // 0,1,2,3 - attack by default
-                     case 4 : toReturn = new Attack("Heavy Smash", AttackType.MELEE, 3, 2,  "", 0); break;
-                     //case 3 : toReturn = new Attack("Debuff",      AttackType.DEBUFF,0,0,"MaxHealth",10); break;
+                     case 4 : toReturn = new Attack("Fire Slash",  AttackType.FIRE, 1, 1,  "Fire", 2); break;
+                     case 5 : toReturn = new Attack("Freeze Slash",AttackType.WATER, 1, 1,  "Freeze", 1); break;
+                     case 6 : toReturn = new Attack("Heavy Smash", AttackType.MELEE, 3, 2,  "", 0); break;
+                     case 7 : toReturn = new Attack("Debuff",      AttackType.DEBUFF,0,1,"MaxHealth",2); break;
 
                      default : break;
                  } break;
              case "Mage" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("Weak Missile",      AttackType.MAGIC,2,0,"",0); break;
+                     case 0 : toReturn = new Attack("Weak Missile",      AttackType.MAGIC,2,1,"",0); break;
                      // 0,1,2,3 - attack by default
                      case 4 : toReturn = new Attack("FireBall",     AttackType.FIRE,5,5,"",0); break;
                      case 5 : toReturn = new Attack("Dark missile", AttackType.DARK,3,5,"",0); break;
@@ -104,17 +106,17 @@ public class Attack {
                  } break;
              case "Archer" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("Arrow Shot",   AttackType.RANGE,2,0,"",0); break;
+                     case 0 : toReturn = new Attack("Arrow Shot",   AttackType.RANGE,2,1,"",0); break;
                      // 0,1,2,3 - attack by default
                      case 4 : toReturn = new Attack("Precise Shot", AttackType.RANGE,6,3,"",0); break;
-                     case 5 : toReturn = new Attack("Triple Shot",  AttackType.RANGE,8,10,"",0); break;
+                     case 5 : toReturn = new Attack("Triple Shot",  AttackType.RANGE,8,8,"",0); break;
                      case 6 : toReturn = new Attack("Debuff",       AttackType.DEBUFF,0,5,"Attack",-1); break;
 
                      default : break;
                  } break;
              case "Zombie" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("Hit",          AttackType.MELEE,1,0,"",0);      break;
+                     case 0 : toReturn = new Attack("Hit",          AttackType.MELEE,1,1,"",0);      break;
                      case 1 : toReturn = new Attack("Strong Hit",   AttackType.MELEE,3,2,"",0);      break;
                      case 2 : toReturn = new Attack("Weak Heal",    AttackType.BUFF,0,5,"Health",1); break;
                      // 0,1,2,3 - attack by default
@@ -122,7 +124,7 @@ public class Attack {
                  } break;
              case "Skeleton" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("Hit",          AttackType.MELEE,1,0,"",0); break;
+                     case 0 : toReturn = new Attack("Hit",          AttackType.MELEE,1,1,"",0); break;
                      case 1 : toReturn = new Attack("Bone Arrow",   AttackType.RANGE,3,2,"",0); break;
                      //case 0 : toReturn = new Attack("Fire",         AttackType.DEBUFF,0,0,"MaxHealth",2); break;
                      // 0,1,2,3 - attack by default
@@ -130,7 +132,7 @@ public class Attack {
                  } break;
              case "Vampire" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("Heavy Hit",    AttackType.MELEE,2,0,"",0); break;
+                     case 0 : toReturn = new Attack("Heavy Hit",    AttackType.MELEE,2,1,"",0); break;
                      case 1 : toReturn = new Attack("Blood Suck",   AttackType.BUFF,3,2,"Health",3); break;
                      case 2 : toReturn = new Attack("Bat Summon",   AttackType.SPEC,0,5,"Health",1); break;
                      // 0,1,2,3 - attack by default
@@ -138,24 +140,34 @@ public class Attack {
                  } break;
              case "EyeMonster" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("Byte",    AttackType.MELEE,2,0,"",0); break;
-                     // 1 : toReturn = new Game.Attack("Blood Suck",   AttackType.BUFF,3,2,"Health",3); break;
+                     case 0 : toReturn = new Attack("Byte",    AttackType.MELEE,2,1,"",0); break;
+                     case 1 : toReturn = new Attack("Split",   AttackType.SPEC,0,2,"",0); break;
                      // 0,1,2,3 - attack by default
                      default : break;
                  } break;
-             case "FireSkull","WaterHand","Knight" :
+             case"FireSkull" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("hit",    AttackType.MELEE,2,0,"",0); break;
-                     // 1 : toReturn = new Game.Attack("Blood Suck",   AttackType.BUFF,3,2,"Health",3); break;
+                     case 0 : toReturn = new Attack("hit",        AttackType.MELEE,2,1,"",0); break;
+                     case 1 : toReturn = new Attack("Fire hit",   AttackType.FIRE ,4,2,"",0); break;
+                     case 2 : toReturn = new Attack("FireBall",   AttackType.FIRE ,3,3,"Fire",1); break;
+                     // 0,1,2,3 - attack by default
+                     default : break;
+                 } break;
+             case"WaterHand" :
+                 switch (num) {
+                     case 0 : toReturn = new Attack("hit",          AttackType.MELEE,2,1,"",0); break;
+                     case 1 : toReturn = new Attack("Water hit",    AttackType.WATER,4,2,"",0); break;
+                     case 2 : toReturn = new Attack("Freeze Ray",   AttackType.WATER,0,3,"Freeze",1); break;
                      // 0,1,2,3 - attack by default
                      default : break;
                  } break;
              case "Necromancer" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("Strong Dark Missile", AttackType.MAGIC,10,5,"",0);      break;
-                     case 1 : toReturn = new Attack("Strong Heal",         AttackType.BUFF,0,10,"Health",5); break;
-                     case 2 : toReturn = new Attack("Strong DebuffA",      AttackType.BUFF,0,10,"Attack",5); break;
-                     case 3 : toReturn = new Attack("Undead Summon",       AttackType.SPEC,0,5,"",0);        break;
+                     case 0 : toReturn = new Attack("Strong Dark Missile", AttackType.MAGIC,5,5,"",0);      break;
+                     case 1 : toReturn = new Attack("Undead Summon",       AttackType.SPEC,0,5,"",0);        break;
+                     case 2 : toReturn = new Attack("Strong Heal",         AttackType.BUFF,0,10,"Health",5); break;
+                     case 3 : toReturn = new Attack("Strong BuffA",        AttackType.BUFF,0,10,"Attack",5); break;
+
                      // 0,1,2,3 - attack by default
                      default : break;
                  } break;

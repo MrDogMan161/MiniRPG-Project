@@ -1,6 +1,7 @@
 package Game.Gameplay;
 
 import Game.DrawableObject;
+import Game.GUI.Chooser;
 import Game.GamePanel;
 import Game.Waiter;
 
@@ -35,7 +36,7 @@ public class EventStructure extends DrawableObject {
 
         switch (id){
             case 2 : name = "Chest" ;break;
-            case 3 : name = "Shop"; break;
+            case 3 : name = "Skill"; break;
             case 4 : name = "Heal"; break;
         }
         loadImages(name);
@@ -46,29 +47,32 @@ public class EventStructure extends DrawableObject {
         ChangePos(3);
     }
 
-//    public void doStaff(Player player){
-//        if(waiter2.wait(1)){
-//            if(image2!=null){image = image2;}
-//        }
-//        if(waiter.wait(2)){
-//            switch (name){
-//                case "Chest" :
-//                    Chooser.addNewChooser(Artifacts.getArtifact(new Random().nextInt(22)));
-//                    Chooser.addNewChooser(Artifacts.getArtifact(new Random().nextInt(22)));
-//                break;
-//                case "Heal"  :
-//                    player.maxHealth++;                   // add 1 health
-//                    player.health = player.maxHealth;     // heal to full
-//                    player.curHealth =  String.valueOf(player.health);
-//                    break;
-//                case "Skill" :
-//                    player.attack++;
-//                    break;
-//            }
-//            this.visible = false;
-//        }
-//
-//    }
+    public void doStaff(Player player){
+        if(waiter2.wait(1)){
+            if(image2!=null){image = image2;}
+        }
+        if(waiter.wait(2)){
+            switch (name){
+                case "Chest" :
+                    Chooser.addNewChooser(Artifacts.getArtifact(new Random().nextInt(22)));
+                    Chooser.addNewChooser(Artifacts.getArtifact(new Random().nextInt(22)));
+                break;
+                case "Heal"  :
+                    player.maxHealth++;                   // add 1 health
+                    player.health = player.maxHealth;     // heal to full
+                    player.mana = player.maxMana;
+                    player.curHealth =  String.valueOf(player.health);
+                    break;
+                case "Skill" :
+                    Chooser.addNewChooser("Skill",new Random().nextInt(4,8));
+                    Chooser.addNewChooser("Skill",new Random().nextInt(4,8));
+                    Chooser.addNewChooser("Attack",1);
+                    break;
+            }
+            this.visible = false;
+        }
+
+    }
 
     public int getPosX(int pos){
         return switch (pos){

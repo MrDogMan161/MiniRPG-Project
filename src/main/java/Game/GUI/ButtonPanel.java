@@ -33,7 +33,7 @@ public class ButtonPanel extends DrawableObject {
         }
     }
     public void setButtonImage(String name){
-        for (Game.GUI.Button but : buttons) {
+        for (Button but : buttons) {
             but.image = but.loadImage(name);
             but.displayImage = true;
             but.visible = false;
@@ -43,7 +43,7 @@ public class ButtonPanel extends DrawableObject {
     }
     public void setButtonsSize(int x ,int y){
         if (buttons != null) {
-            for (Game.GUI.Button but : buttons) {
+            for (Button but : buttons) {
                 but.width = x;
                 but.height = y;
             }
@@ -52,7 +52,7 @@ public class ButtonPanel extends DrawableObject {
 
     public void enableButtons(boolean enable){
         if (buttons != null) {
-            for (Game.GUI.Button but : buttons) {
+            for (Button but : buttons) {
                 but.clickable = enable;
 
             }
@@ -62,7 +62,7 @@ public class ButtonPanel extends DrawableObject {
         for (int y1 = 0; y1 < rows; y1++) {
             for (int x1 = 0; x1 < cols; x1++) {
 
-                Game.GUI.Button but =  buttons[(y1*cols)+x1];
+                Button but =  buttons[(y1*cols)+x1];
                 but.setPosition(x+marginX+(x1 * but.width)+ (x1*marginX) , y+marginY+(y1*but.height)+((y1)*marginY));
 
             }
@@ -70,18 +70,27 @@ public class ButtonPanel extends DrawableObject {
         }
     }
 
+    public void setFont(int size){
+        for (Button but : buttons){
+            if(but!=null){
+                but.setFont(size);
+            }
+        }
+        System.out.println(size);
+    }
+
     public void setPos(int x,int y){
         this.x = x; this.y = y;
     }
     public void setVisible(boolean visible){
         this.visible = visible;
-        for (Game.GUI.Button but : buttons){
+        for (Button but : buttons){
             but.setVisible(visible);
 
         }
     }
     public void setButtonVisible(boolean visible){
-        for (Game.GUI.Button but : buttons){
+        for (Button but : buttons){
             but.visible = visible;
             if(but.image!=null) {but.displayImage = true;}
         }
@@ -95,14 +104,14 @@ public class ButtonPanel extends DrawableObject {
     }
 
     public void disableButtonsDisplay(){
-        for (Game.GUI.Button but : buttons){
+        for (Button but : buttons){
             but.display = false;
             but.displayImage = false;
         }
     }
 
     public void displayImageButtons(){
-        for (Game.GUI.Button but : buttons){
+        for (Button but : buttons){
             but.display = false;
             but.displayImage = true;
         }
@@ -111,7 +120,7 @@ public class ButtonPanel extends DrawableObject {
     public void addButton(String text, int font ,Color textColor){
         for (int i = 0; i < buttons.length; i++) {
             if(buttons[i]==null){
-                buttons[i] = new Game.GUI.Button(gp);
+                buttons[i] = new Button(gp);
                 buttons[i].displayText(text,textColor);
                 buttons[i].font = font;
                 buttons[i].visible = false;

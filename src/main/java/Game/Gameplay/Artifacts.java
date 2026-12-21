@@ -29,22 +29,37 @@ public class Artifacts extends DrawableObject {
         visible = true;
     }
 
+    Artifacts(String name,double health,double attack,double defence,double mana,int id){
+        this.name = name;
+        this.hpBonus = health;
+        this.atBonus = attack;
+        this.dfBonus = defence;
+        this.mpBonus = mana;
+        this.flatOrScale = false;
+        this.id = id;
+        condDesc = getDescription();
+        image = loadImage(name);
+        image = image==null? loadImage("Skeleton") : image;
+        width = 100;
+        height = 100;
+        visible = true;
+    }
 
     public static Artifacts getArtifact(int num){
         return switch(num){
             case 0 -> new Artifacts("Test Shield",        0,0,1,0,  false,num);
             case 1 -> new Artifacts("Test Sword" ,        0,5,0,0,  false,num);
             case 2 -> new Artifacts("Training Arrow",     1,1,0,0,  false,num);
-            case 3 -> new Artifacts("Novice Scroll",      0,1,0,1,  false,num);
+            case 3 -> new Artifacts("Novice Scroll",      0,0,0,1,  false,num);
             case 4 -> new Artifacts("Wooden Shield",      0,1,1,0,  false,num);
             case 5 -> new Artifacts("Sharpening Stone",   0,1,0,0,  false,num);
-            case 6 -> new Artifacts("Veteran Helmet",   0,0,0,0,  false,num); // must heal not increase health
-            case 7 -> new Artifacts("Iron Shield",       -5,0,1,0, false,num);
+            case 6 -> new Artifacts("Veteran Helmet",     0,0,0,0,  false,num); // must heal not increase health
+            case 7 -> new Artifacts("Iron Shield",       -5,0,1,0,  false,num);
             case 8 -> new Artifacts("Steel Heart",        2,0,0,0,  false,num);
             case 9 -> new Artifacts("Copper Bracelet",    0,0,1,0,  false,num);
             case 10 -> new Artifacts("Lucky Coin",        0,1.5,0,0,true, num); // on Game.Attack
             case 11 -> new Artifacts("Lucky Dice",        0,2,0,0,  true, num); // on Game.Attack
-            case 12 -> new Artifacts("Thorn",            -1,0,0,0, false,num); // on Damaged
+            case 12 -> new Artifacts("Thorn",            -1,0,0,0,  false,num); // on Damaged
             case 13 -> new Artifacts("Berserk Heart",     0,2,0,0,  false,num);
             case 14 -> new Artifacts("Skull of Suffering",0,0,0,0,  false,num); // on Damaged
             case 15 -> new Artifacts("Fire Scroll",       0,0,0,0,  false,num); // enemy on fire
@@ -52,8 +67,8 @@ public class Artifacts extends DrawableObject {
             case 17 -> new Artifacts("Magic Crystal",     0,0,0,2,  false,num);
             case 18 -> new Artifacts("Magic Book",        0,0,0,0,  false,num); // -1 mana use
             case 19 -> new Artifacts("Magic Eye",         0,2,0,0,  false,num); // if mp is 1 can use any attack with +1 dm
-            case 20 -> new Artifacts("Silver Sword",      0,0,0,0,  false,num); // ignore 1 armor
-            case 21 -> new Artifacts("Silver Necklace",   0,0,0,0,  false,num); // healing +1
+            case 20 -> new Artifacts("Silver Blade",      0,0,0,0,  false,num); // ignore 1 armor
+            case 21 -> new Artifacts("Silver Necklace",   2,0,0,0,  false,num); //
 
             default -> new Artifacts();
         };
@@ -125,7 +140,7 @@ public class Artifacts extends DrawableObject {
             case "Magic Crystal"      -> getArtifact(17);
             case "Magic Book"         -> getArtifact(18);
             case "Magic Eye"          -> getArtifact(19);
-            case "Silver Sword"       -> getArtifact(20);
+            case "Silver Blade"       -> getArtifact(20);
             case "Silver Necklace"    -> getArtifact(21);
 
             default -> throw new IllegalStateException("Unexpected value: " + name);
@@ -134,28 +149,28 @@ public class Artifacts extends DrawableObject {
 
     public String getDescription(){
       return switch(id){
-          // o -> 4,9
+          // o -> 4
           case 1 -> "if Player have more then 1 defence gives 5 attack";
-          case 2,5 -> "Gives 1 attack";
+          case 2 -> "Gives 1 attack and health";
+          case 5 -> "Gives 1 attack";
           case 3 -> "Gives 1 mana";
           case 0,4,9-> "Gives 1 defence";
-          // 5 -> 2
           case 6 -> "Heal After killing an Enemy";
           case 7 -> "Gives 1 defence in exchange for 5 health";
-          case 8,13 -> "Gives 2 health";
+          case 8,21 -> "Gives 2 health";
           // 9 -> 4
           case 10 -> "Each Attack has 10% chance to have 150% damage";
           case 11 -> "Each Attack has 10% chance to have 200% damage";
           case 12 -> "Deal 1 damage to Enemy when Attacked";
-          // 13 -> 8
-          case 14 -> "When damaged gives 1 attack for single encounter";
+          case 13 -> "Adds 2 attack when hp under 50%";
+          case 14 -> "Get +1 bonus attack for each 2 health lost";
           case 15 -> "Puts Enemies on Fire";
           case 16 -> "Freezes Enemies";
           case 17 -> "Gives 2 mana";
           case 18 -> "Attacks use less mana -1";
-          case 19 -> "If mp is at 1 give +1 and can use any Attack";
+          case 19 -> "If mp is at 1 give +2 Attack";
           case 20 -> "Ignore 1 enemy armor";
-          case 21 -> "Increase healing by 1";
+          // 21 -> 8
 
           default -> " ";
       };
@@ -178,32 +193,27 @@ public class Artifacts extends DrawableObject {
                 gp.player.curHealth =  String.valueOf(gp.player.health);
                 break;
             case 10,11:
-                System.out.println("Lucky");
+                //System.out.println("Lucky");
                 gp.player.lastDam = "Lucky";
                 gp.player.floatingDam = true;
+                gp.sManager.setClip(3);
+                gp.sManager.playSE();
                 gp.player.powBonus += (atBonus-1);
                 break;
             case 12 :
                 gp.getClothestEnemy().getHurt(1, Attack.AttackType.MAGIC); break;
             case 14 :
-                gp.player.atBonus++; break;
+                gp.player.atBonus+=(gp.player.getHp()-gp.player.health)/2; break;
             case 15 :
                 gp.getClothestEnemy().effects.add(Effects.getEffect("Fire",1)); break;
             case 16 :
                 gp.getClothestEnemy().effects.add(Effects.getEffect("Freeze",1)); break;
             case 18 :
-                gp.player.mana = Math.min(gp.player.mana++,gp.player.maxMana);
-                break;
-            case 19 :
-                active = true;
-                gp.player.atBonus++;
+                gp.player.mana++;
                 break;
             case 20 :
                 active = true;
-                gp.getClothestEnemy().defence--;
-                break;
-            case 21 :
-                gp.player.health++;
+                gp.getClothestEnemy().dfBonus--;
                 break;
             default:
                 active = true;
@@ -246,9 +256,9 @@ public class Artifacts extends DrawableObject {
     public boolean checkBeforeAt(){
         return switch (id){
             case 10,11 -> getRandom(10); // 1/10 == 10%
-            case 15,16 -> getRandom(4);  // 1/2  == 50%
+            //case 15,16 -> getRandom(4);  // 1/2  == 50%
             case 19 -> gp.player.mana==1;
-
+            case 18,20 -> true;
             default -> false;
         };
     }
@@ -256,7 +266,7 @@ public class Artifacts extends DrawableObject {
     public boolean checkAfterAt(){
         return switch (id){
             case 6  -> gp.getClothestEnemy().health <=0;
-            case 15,16 -> true;
+            case 15,16 -> getRandom(10);
 
 
             default -> false;
@@ -265,10 +275,12 @@ public class Artifacts extends DrawableObject {
 
     public boolean checkOnStart(){
         return switch (id){
-            case 0,2,3,4,5,7,8,9,13,17 -> true;
+            case 0,2,3,4,5,7,8,9,17,21 -> true;
             case 1 -> gp.player.getDf() > 0;
+            case 13 -> gp.player.health<=(gp.player.getHp()/2);
+            case 14 -> gp.player.health<gp.player.getHp();
 
-            default -> false; // 6, 10, 11, 12
+            default -> false;
         };
     }
 

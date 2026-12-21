@@ -11,10 +11,10 @@ import java.util.Random;
 
 public class Map extends DrawableObject {
     Image towerIm;
-    Image enemy,eventF, eventE,eventSh,enemyC,eventFC, eventEC,eventShC;
+    Image enemy,eventF, eventE,eventSh,enemyC,eventFC,eventB, eventEC,eventShC;
     int[][][] path = new int[15][8][4]; // 0,1,2 connected points; 3 - value
     public int currentRoom = -1,currentFloor = -1;
-    Game.GUI.Button path1,path2,path3;
+    Button path1,path2,path3;
     Waiter waiter = new Waiter();
     int start1,start2;
     // Chance for room to appear
@@ -28,27 +28,20 @@ public class Map extends DrawableObject {
 
     public Map(GamePanel gp){
         this.gp = gp;
-        image = loadImage("MapBackground");
-        //bridgeU = loadImage("BridgeU");
-        //bridgeS = loadImage("BridgeS");
-        //bridgeD = loadImage("BridgeD");
-        towerIm = loadImage("MapTower");
-        enemy   = loadImage("MapEnemy");
-        eventF  = loadImage("MapHeal");
-        eventE  = loadImage("MapEvent");
-        eventSh = loadImage("MapShop");
+        image    = loadImage("MapBackground");
+        towerIm  = loadImage("MapTower");
+        enemy    = loadImage("MapEnemy");
+        eventF   = loadImage("MapHeal");
+        eventE   = loadImage("MapEvent");
+        eventSh  = loadImage("MapShop");
         enemyC   = loadImage("MapEnemyC");
         eventFC  = loadImage("MapHealC");
         eventEC  = loadImage("MapEventC");
         eventShC = loadImage("MapShopC");
+        eventB   = loadImage("MapBoss");
 
         towerWidth = (int) (enemy.getWidth(null)*gp.pixelMult);
         towerHeight = (int) (enemy.getHeight(null)*gp.pixelMult);
-        //bridgeWidthS = (int) (bridgeS.getWidth(null)*gp.pixelMult);
-        //bridgeHeightS = (int) (bridgeS.getHeight(null)*gp.pixelMult);
-        //bridgeWidth = (int) (bridgeD.getWidth(null)*gp.pixelMult);
-        //bridgeHeight = (int) (bridgeD.getHeight(null)*gp.pixelMult);
-
 
         setSize();
         this.x = gp.width/2 -this.width/2;
@@ -62,7 +55,9 @@ public class Map extends DrawableObject {
             offsetX += offsetX+(gp.kH.dragToX - gp.kH.curX)/5>1100 || offsetX+(gp.kH.dragToX - gp.kH.curX)/5<-2000 ? 0 : (gp.kH.dragToX - gp.kH.curX)/5;
             offsetY += offsetY+(gp.kH.dragToY - gp.kH.curY)/5<-700 || offsetY+(gp.kH.dragToY - gp.kH.curY)/5> 450 ? 0 : (gp.kH.dragToY - gp.kH.curY)/5;
         }
-       if(currentFloor!=-1) {
+       if(currentFloor>=14){
+           if (path1 != null) {path1.setPosition(((currentFloor +1) * marginX) + ((currentFloor +1) * towerWidth) + x + offsetX+towerWidth, y + offsetY+towerWidth*4+marginY*4);}
+       }else if(currentFloor!=-1) {
            if (path1 != null) {path1.setPosition(((currentFloor +1) * marginX) + ((currentFloor +1) * towerWidth) + x + offsetX, ((currentRoom - 2) * marginY) + towerHeight + marginY + y + offsetY);}
            if (path2 != null) {path2.setPosition(((currentFloor +1) * marginX) + ((currentFloor +1) * towerWidth) + x + offsetX, ((currentRoom-1) * marginY) + towerHeight + marginY + y + offsetY);}
            if (path3 != null) {path3.setPosition(((currentFloor +1) * marginX) + ((currentFloor +1) * towerWidth) + x + offsetX, ((currentRoom) * marginY) + towerHeight + marginY + y + offsetY);}
@@ -99,7 +94,7 @@ public class Map extends DrawableObject {
                         /*if (path[i][j][3] == 0) {
                             g2.drawImage(towerIm,posX,posY,towerWidth, towerHeight,null);
                         }*/
-                        
+
                         if (path[i][j][3] != 0) {
                             g2.setStroke(new BasicStroke(5,BasicStroke.CAP_BUTT,BasicStroke.JOIN_MITER,10, new float[]{10, 5}, 0));
                             int lineStartX = posX+towerWidth,lineStartY = posY+towerHeight/2;
@@ -120,13 +115,21 @@ public class Map extends DrawableObject {
                                 // g2.drawImage(bridgeD,posX+towerWidth-6,posY+12,bridgeWidth,bridgeHeight,null);
                             }
                         }
+                        if(path[i][j][3]!=0 && i>=14){
+                            g2.setStroke(new BasicStroke(5,BasicStroke.CAP_BUTT,BasicStroke.JOIN_MITER,10, new float[]{10, 5}, 0));
+                            int lineStartX = posX+towerWidth,lineStartY = posY+towerHeight/2;
+                            int lineEndX = (15 * marginX) + (15 * towerWidth) + x + offsetX+(int)(towerWidth*1.5) , lineEndY = y + offsetY+towerWidth*4+marginY*4+towerHeight;
+                            // ((currentFloor +1) * marginX) + ((currentFloor +1) * towerWidth) + x + offsetX, y + offsetY+towerWidth*4+marginY*4
+                            g2.drawLine(lineStartX,lineStartY,lineEndX,lineEndY);
+                        }
                     }
-
+                    //if (path1 != null) {path1.draw(g2,gp.alpha);}
                     /*if (path2 != null) {path2.draw(g2);}
-                    if (path1 != null) {path1.draw(g2);}
+                  }
                     if (path3 != null) {path3.draw(g2);}*/
                 }
             }
+            g2.drawImage(eventB , (15 * marginX) + (15 * towerWidth )+ x + offsetX+towerWidth, y + offsetY+towerWidth*4+marginY*4,towerWidth*2,towerHeight*2,null);
         }
     }
 
@@ -137,7 +140,7 @@ public class Map extends DrawableObject {
         if(rng<eRoom){ // 0 - 4
             toReturn = 2; // chest
         }else if(rng<shRoom+eRoom){ // 5 - 9
-            toReturn = 3; // shop
+            toReturn = 3; // shop - skill
         }else if(rng<hRoom+shRoom+eRoom){ // 10 - 19
             toReturn = 4; // heal
         }else if(rng<mRoom+hRoom+shRoom+eRoom){
@@ -161,7 +164,13 @@ public class Map extends DrawableObject {
 
         for (int i = 0; i < times; i++) { // 8
             int rng = new Random().nextInt(2);
-            int prevP = rng == 0 ? start1 : start2; // form 1 to 8
+
+            int prevP = switch (i) {
+                case 0 -> start1;
+                case 1 -> start2;
+                default -> rng == 0 ? start1 : start2;
+            };
+
 
             for (int y = 1; y < path.length; y++) { // 15
                 // min = -1 =>
@@ -182,37 +191,39 @@ public class Map extends DrawableObject {
 
     public void showMap(){
         visible=true;
-        gp.clearBonuses();
-        gp.player.activateArtifacts(0);
+        gp.acPanel.enableButtons(false);
+
         if(currentFloor==-1){
             //System.out.println("Starting");
             int posX = x+offsetX, posY = ((start1)*marginY)+towerHeight+marginY+y+offsetY;
 
-            path1 = new Game.GUI.Button(posX, posY, towerWidth, towerHeight, gp){
+            path1 = new Button(posX, posY, towerWidth, towerHeight, gp){
                 @Override
                 public void action(){
                     currentRoom = start1;
                     currentFloor++;
-                    System.out.println((currentRoom-1) + " "+ currentFloor);
+                    //System.out.println((currentRoom-1) + " "+ currentFloor);
                     gp.executeEvent(path[currentFloor][currentRoom-1][3]);
                     gp.map.visible = false;
                     if(path1!=null) {gp.clickableList.remove(path1);path1 = null;}
                     if(path2!=null) {gp.clickableList.remove(path2);path2 = null;}
                     if (path3 != null) {gp.clickableList.remove(path3);path3 = null;}
+                    gp.acPanel.enableButtons(true);
                 }
             };
             int posX1 = x+offsetX, posY1 = (start2*marginY)+towerHeight+marginY+y+offsetY;
-            path2 = new Game.GUI.Button(posX1, posY1, towerWidth, towerHeight, gp){
+            path2 = new Button(posX1, posY1, towerWidth, towerHeight, gp){
                 @Override
                 public void action(){
                     currentRoom = start2;
                     currentFloor++;
-                    System.out.println((currentRoom-1) + " "+ currentFloor);
+                    //System.out.println((currentRoom-1) + " "+ currentFloor);
                     gp.executeEvent(path[currentFloor][currentRoom-1][3]);
                     gp.map.visible = false;
                     if(path1!=null) {gp.clickableList.remove(path1);path1 = null;}
                     if(path2!=null) {gp.clickableList.remove(path2);path2 = null;}
                     if (path3 != null) {gp.clickableList.remove(path3);path3 = null;}
+                    gp.acPanel.enableButtons(true);
                 }
             };
             path1.visible = true;
@@ -233,18 +244,18 @@ public class Map extends DrawableObject {
             int posX = ((currentFloor+2)*marginX)+((currentFloor+1)*towerWidth)+x+offsetX, posY = ((currentRoom-3)*marginY)+towerHeight+marginY+y+offsetY;
             if(path1!=null) {gp.clickableList.remove(path1);path1 = null;}
 
-            path1 = new Game.GUI.Button(posX, posY, towerWidth, towerHeight, gp){
+            path1 = new Button(posX, posY, towerWidth, towerHeight, gp){
                 @Override
                 public void action(){
                     currentRoom--;
                     currentFloor++;
-                    System.out.println(currentRoom + " "+ currentFloor);
+                    //System.out.println(currentRoom + " "+ currentFloor);
                     gp.executeEvent(path[currentFloor][currentRoom-1][3]);
                     gp.map.visible = false;
                     if(path1!=null) {gp.clickableList.remove(path1);path1 = null;}
                     if(path2!=null) {gp.clickableList.remove(path2);path2 = null;}
                     if (path3 != null) {gp.clickableList.remove(path3);path3 = null;}
-
+                    gp.acPanel.enableButtons(true);
                 }
             };
             path1.visible = true;
@@ -256,16 +267,17 @@ public class Map extends DrawableObject {
             int posX = ((currentFloor+2)*marginX)+((currentFloor+1)*towerWidth)+x+offsetX, posY = ((currentRoom-2)*marginY)+towerHeight+marginY+y+offsetY;
             if(path2!=null) {gp.clickableList.remove(path2);path2 = null;}
 
-            path2 = new Game.GUI.Button(posX, posY, towerWidth, towerHeight, gp){
+            path2 = new Button(posX, posY, towerWidth, towerHeight, gp){
                 @Override
                 public void action(){
                     currentFloor++;
-                    System.out.println(currentRoom + " "+ currentFloor);
+                    //System.out.println(currentRoom + " "+ currentFloor);
                     gp.executeEvent(path[currentFloor][currentRoom-1][3]);
                     gp.map.visible = false;
                     if(path1!=null) {gp.clickableList.remove(path1);path1 = null;}
                     if(path2!=null) {gp.clickableList.remove(path2);path2 = null;}
                     if (path3 != null) {gp.clickableList.remove(path3);path3 = null;}
+                    gp.acPanel.enableButtons(true);
                 }
             };
             path2.visible = true;
@@ -280,23 +292,49 @@ public class Map extends DrawableObject {
                 public void action() {
                     currentRoom++;
                     currentFloor++;
-                    System.out.println(currentRoom + " "+ currentFloor);
+                    //System.out.println(currentRoom + " "+ currentFloor);
                     gp.executeEvent(path[currentFloor][currentRoom-1][3]);
                     gp.map.visible = false;
                     if(path1!=null) {gp.clickableList.remove(path1);path1 = null;}
                     if(path2!=null) {gp.clickableList.remove(path2);path2 = null;}
                     if (path3 != null) {gp.clickableList.remove(path3);path3 = null;}
+                    gp.acPanel.enableButtons(true);
                 }
             };
             path3.visible = true;
             path3.clickable = true;
         }
+        if(currentFloor>=14){
+            //System.out.println("Happening");
+            int posX = 0, posY =0;
+            if(path1!=null) {gp.clickableList.remove(path1);path1 = null;}
+
+            path1 = new Button(posX, posY, towerWidth*2, towerHeight*2, gp){
+                @Override
+                public void action(){
+                    currentRoom--;
+                    currentFloor++;
+                    //System.out.println(currentRoom + " "+ currentFloor);
+                    gp.executeEvent(5);
+                    gp.map.visible = false;
+                    if(path1!=null) {gp.clickableList.remove(path1);path1 = null;}
+                    if(path2!=null) {gp.clickableList.remove(path2);path2 = null;}
+                    if (path3 != null) {gp.clickableList.remove(path3);path3 = null;}
+                    gp.acPanel.enableButtons(true);
+                }
+            };
+
+            path1.visible = true;
+            path1.display = true;
+            path1.clickable = true;
+        }
     }
 
     public void checkEventCompletion(){
         if(currentFloor==-1){return;}
+        if(currentFloor>=15 && !gp.enm1.visible && !gp.enm2.visible && !gp.enm3.visible){gp.player.health=0; return;}
         switch (getCurEvent()){
-            case 1 :  if(!gp.enm1.visible && !gp.enm2.visible && !gp.enm3.visible && Chooser.choserList.isEmpty()){showMap();} break;
+            case 1 :  if(!gp.enm1.visible && !gp.enm2.visible && !gp.enm3.visible && Chooser.choserList.isEmpty() && gp.player.curAnim.isEmpty()){ showMap();} break;
             case 2,3,4 :  if(!gp.event.visible && Chooser.choserList.isEmpty()){ if(waiter.wait(1)){showMap();} } break;
         }
     }
@@ -307,6 +345,6 @@ public class Map extends DrawableObject {
         path = new int[15][7][4];
     }
     public int[] getCurRoom(){return path[currentFloor][currentRoom-1];}
-    public int getCurEvent(){return path[currentFloor][currentRoom-1][3];}
+    public int getCurEvent(){return currentFloor<15 ? path[currentFloor][currentRoom-1][3] : 1;}
 
 }

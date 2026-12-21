@@ -1,7 +1,7 @@
 package Game;
 
 public class Waiter {
-    int timer = 0;
+    public int timer = 0;
     int FPS = 60;
 
     public boolean wait(int secs){

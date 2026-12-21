@@ -3,12 +3,14 @@ package Game.GUI;
 import Game.Gameplay.Artifacts;
 import Game.DrawableObject;
 import Game.GamePanel;
+import Game.Gameplay.Attack;
 
 import javax.imageio.ImageIO;
 import java.awt.*;
 import java.io.IOException;
 import java.util.List;
 import java.util.Objects;
+import java.util.Random;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 public class Chooser extends DrawableObject {
@@ -26,11 +28,18 @@ public class Chooser extends DrawableObject {
         loadImage(event,id);
         width = (int) (image.getWidth(null)* stGp.pixelMult);
         height = (int) (image.getHeight(null)* stGp.pixelMult);
+
         choseBut = new Button(x+18,y+325,237,50, stGp){
             @Override
             public void action(){
+               if( event.equals("Skill")) {
+                   stGp.player.addAttack(id);
+                   for (int i = 0; i < 4; i++) {stGp.setAttackButtons(i);}
+               }else{
+                   stGp.player.attack++;
+               }
+
                 clear();
-                // no need for isCLicked cuz active is not present
             }
         };
         choseBut.display = false;
@@ -40,47 +49,23 @@ public class Chooser extends DrawableObject {
         choseBut.displayText("Choose",Color.BLACK);
         switch (event){
             case "Skill" :
-                this.title = "Event";
-                this.name = "Skill Stone";
-                this.description = "Stone that adds 1 Game.Attack to your character";
+                //System.out.println("ID is: " + id);
+                Attack at;
+                do{
+                    at = Attack.getAttacks(stGp.player.name,new Random().nextInt(4,8));
+                }while (at==null);
+
+                this.title = "New Skill";
+                this.name = at.name;
+                this.description = "Type: " +at.curType + " Damage: " + at.power + " ManaUse: " + at.manaUse + (at.effect!=null && !at.effect.isEmpty()?" Effect: "+at.effect : "");
                 break;
-            case "Chest" :
-                this.title = "Event";
-                this.name = "Mysterious Chest";
-                this.description = "Chest that might give you an artifact";
-                break;
-            case "Heal"   :
-                this.title = "Event";
-                this.name = "Health Fountain";
-                this.description = "Fountain that adds 1 Max Health to your character";
-                break;
-            case "Shop"   :
-                this.title = "Special";
-                this.name = "Shop";
-                this.description = "Shop where you might by some goods";
-                break;
-            case "Zombie", "Skeleton","Vampire","FireSkull","WaterHand","Knight","Warrior","Archer","Mage"  :
-                this.title = "Fight";
-                this.name = event;
-                this.description = "Begin fight with one "+ event;
-                break;
-            case "EyeMonster" :
-                this.title = "Fight";
-                this.name = event;
-                this.description = "Begin fight with two Eye Monsters";
-                break;
-            case "Necromancer" :
-                this.title = "Fight";
-                this.name = event;
-                this.description = "Fight with boss";
-                break;
-            case "3Skeleton" :
-                this.title = "Fight";
-                this.name = "Skeleton Triplet";
-                this.description = "Fight three skeletons at once";
+            case "Attack" :
+                this.title = "Bonus";
+                this.name = "Attack";
+                this.description = "Get plus one Attack";
                 break;
             default:
-                System.out.println(event);
+                //System.out.println(event);
                 break;
 
         }
@@ -96,7 +81,10 @@ public class Chooser extends DrawableObject {
             @Override
             public void action(){
                 stGp.player.ownedArt.add(art);
-                art.x += (stGp.player.ownedArt.size()-1)*100;
+                art.x = (stGp.player.ownedArt.size()-1)*100;
+                art.savePrevious();
+                art.checkCondition(0);
+                gp.updateGUI();
                 clear();
                 // no need for isCLicked cuz active is not present
             }
@@ -117,8 +105,9 @@ public class Chooser extends DrawableObject {
     public void loadImage(String name , int id){
         try {
             image = ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/tornPaper.png")));
-            switch (id){
-                case 1,2,3,4,5  : displayImage = this.loadImage(name);  break;
+            switch (name){
+                case "Skill"  : displayImage = this.loadImage("SkillIcon");  break;
+                case "Attack"   : displayImage = this.loadImage("SwordIcon");  break;
 
                 default: displayImage = Artifacts.getArtifact(name).image;
             }
@@ -164,7 +153,7 @@ public class Chooser extends DrawableObject {
                 chooser3.choseBut.setPosition(chooser3.x+ stGp.getPixel(3),chooser3.y+ stGp.getPixel(52));
                 break;
             default:
-                System.out.println(choserList.size());
+                //System.out.println(choserList.size());
         }
     }
 
@@ -177,7 +166,7 @@ public class Chooser extends DrawableObject {
         choseBut.update();
     }
 
-    public void draw(Graphics2D g2){
+    public void draw(Graphics2D g2, float alpha){
         if(visible) {
             g2.drawImage(image, x, y, width, height, null);
             g2.drawImage(displayImage, x + (width / 2 - displayWidth / 2), y + 50, displayWidth, displayHeight, null);
@@ -211,7 +200,7 @@ public class Chooser extends DrawableObject {
                 g2.drawString(description, x + (width / 2 - fm.stringWidth(description) / 2), y + 200 + fm.getHeight());
             }
 
-            choseBut.draw(g2, stGp.alpha);
+            choseBut.draw(g2, alpha);
             //g2.fillRect(x+18,y+325,237,50);
         }
     }
@@ -262,11 +251,11 @@ public class Chooser extends DrawableObject {
             }
         }
     }
-    public static void drawAll(Graphics2D g2){
+    public static void drawAll(Graphics2D g2, float alpha){
         if(!choserList.isEmpty()){
             for(Chooser chooser : choserList){
 
-                chooser.draw(g2);
+                chooser.draw(g2,alpha);
             }
         }
 
