@@ -6,7 +6,7 @@
 + Завантажте jar
 + Відкрийте за допомогою Java Platform SE binary
 ### Автор
-+ Сидорук Вадим ІПЗ-11
++ V
 
 # MiniRPG — User Manual
 1. Вступ
