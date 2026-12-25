@@ -48,8 +48,8 @@ public class EventStructure extends DrawableObject {
     }
 
     public void doStaff(Player player){
-        if(waiter2.wait(1)){
-            if(image2!=null){image = image2;}
+        if(image2!=null){
+            if(waiter2.wait(1)){image = image2;}
         }
         if(waiter.wait(2)){
             switch (name){
@@ -59,8 +59,8 @@ public class EventStructure extends DrawableObject {
                 break;
                 case "Heal"  :
                     player.maxHealth++;                   // add 1 health
-                    player.health = player.maxHealth;     // heal to full
-                    player.mana = player.maxMana;
+                    player.health = player.getHp();       // heal to full
+                    player.mana = player.getMp();
                     player.curHealth =  String.valueOf(player.health);
                     break;
                 case "Skill" :
@@ -70,6 +70,7 @@ public class EventStructure extends DrawableObject {
                     break;
             }
             this.visible = false;
+            player.roomsCleared++;
         }
 
     }

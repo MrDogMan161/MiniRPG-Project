@@ -55,7 +55,7 @@ public abstract class DrawableObject {
                 case "Veteran Helmet"     -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/veteranHelmet.png")));
                 case "Iron Shield"        -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/ironShield.png")));
                 case "Steel Heart"        -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/steelHeart.png")));
-                case "Copper Brace"       -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/copperBraclet.png")));
+                case "Copper Bracelet"    -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/copperBraclet.png")));
                 case "Lucky Coin"         -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/luckyCoin.png")));
                 case "Lucky Dice"         -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/luckyDice.png")));
                 case "Thorn"              -> ImageIO.read(Objects.requireNonNull(getClass().getResourceAsStream("/Artifacts/thorn.png")));
@@ -127,9 +127,10 @@ public abstract class DrawableObject {
         height = (int)(image.getHeight(null)*gp.pixelMult);
     }
     public void update(){
+        savePrevious();
         this.x += velX;
         this.y += velY;
-        savePrevious();
+
     }
     public void savePrevious(){
         prevX = x;

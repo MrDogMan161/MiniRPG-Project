@@ -16,7 +16,7 @@ import java.util.concurrent.CopyOnWriteArrayList;
 public class Chooser extends DrawableObject {
     int displayWidth = (int) (16* stGp.pixelMult),displayHeight = (int) (16* stGp.pixelMult);
     boolean choped = false;
-    public static List<Chooser> choserList = new CopyOnWriteArrayList<>();
+    public static List<Chooser> chooserList = new CopyOnWriteArrayList<>();
     Image displayImage;
     String title,name,description,desc2 = " ",desc3 = " ";
     Button choseBut;
@@ -118,36 +118,36 @@ public class Chooser extends DrawableObject {
     }
 
     public static void updatePos(){
-        switch (choserList.size()){
+        switch (chooserList.size()){
             case 1 :
-                Chooser chooser = choserList.getFirst();
+                Chooser chooser = chooserList.getFirst();
                 chooser.x = stGp.width/2 - chooser.width/2;
                 chooser.y = (int) (stGp.height/2.5  - (double) chooser.height /2);
                 chooser.choseBut.setPosition(chooser.x+ stGp.getPixel(3),chooser.y+ stGp.getPixel(52));
                 break;
             case 2 :
-                Chooser chooser1 = choserList.getFirst();
+                Chooser chooser1 = chooserList.getFirst();
                 chooser1.x = (int) ((double) stGp.width /2 - (chooser1.width*1.5));
                 chooser1.y = (int) (stGp.height/2.5  - (double) chooser1.height /2);
                 chooser1.choseBut.setPosition(chooser1.x+ stGp.getPixel(3),chooser1.y+ stGp.getPixel(52));
 
-                Chooser chooser2 = choserList.getLast();
+                Chooser chooser2 = chooserList.getLast();
                 chooser2.x = stGp.width/2 + chooser2.width/2;
                 chooser2.y = (int) (stGp.height/2.5  - (double) chooser2.height /2);
                 chooser2.choseBut.setPosition(chooser2.x+ stGp.getPixel(3),chooser2.y+ stGp.getPixel(52));
                 break;
             case 3 :
-                chooser1 = choserList.getFirst();
+                chooser1 = chooserList.getFirst();
                 chooser1.x = (int) ((double) stGp.width /2 + (chooser1.width*0.6));
                 chooser1.y = (int) (stGp.height/2.5  - (double) chooser1.height /2);
                 chooser1.choseBut.setPosition(chooser1.x+ stGp.getPixel(3),chooser1.y+ stGp.getPixel(52));
 
-                chooser2 = choserList.getLast();
+                chooser2 = chooserList.getLast();
                 chooser2.x = stGp.width/2 - chooser2.width/2;
                 chooser2.y = (int) (stGp.height/2.5  - (double) chooser2.height /2);
                 chooser2.choseBut.setPosition(chooser2.x+ stGp.getPixel(3),chooser2.y+ stGp.getPixel(52));
 
-                Chooser chooser3 = choserList.get(1);
+                Chooser chooser3 = chooserList.get(1);
                 chooser3.x = (int) ((double) stGp.width /2 - (chooser3.width*1.6));
                 chooser3.y = (int) (stGp.height/2.5  - (double) chooser3.height /2);
                 chooser3.choseBut.setPosition(chooser3.x+ stGp.getPixel(3),chooser3.y+ stGp.getPixel(52));
@@ -244,16 +244,16 @@ public class Chooser extends DrawableObject {
     }
 
     public static void updateAll(){
-        if(!choserList.isEmpty()){
-            for(Chooser chooser : choserList){
+        if(!chooserList.isEmpty()){
+            for(Chooser chooser : chooserList){
                 chooser.savePrevious();
                 chooser.update();
             }
         }
     }
     public static void drawAll(Graphics2D g2, float alpha){
-        if(!choserList.isEmpty()){
-            for(Chooser chooser : choserList){
+        if(!chooserList.isEmpty()){
+            for(Chooser chooser : chooserList){
 
                 chooser.draw(g2,alpha);
             }
@@ -261,18 +261,18 @@ public class Chooser extends DrawableObject {
 
     }
     public static void clear(){
-        for(Chooser ch : Chooser.choserList){
+        for(Chooser ch : Chooser.chooserList){
             stGp.clickableList.remove(ch.choseBut);
         }
-        choserList.clear();
+        chooserList.clear();
     }
 
     public static void addNewChooser(String event,int id){
-        choserList.add(new Chooser(event,id));
+        chooserList.add(new Chooser(event,id));
         updatePos();
     }
     public static void addNewChooser(Artifacts artifacts){
-        choserList.add(new Chooser(artifacts));
+        chooserList.add(new Chooser(artifacts));
         updatePos();
     }
 }

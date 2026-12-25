@@ -8,7 +8,7 @@ public interface IClickable {
     int getWidth();
     int getHeight();
     boolean getClickable();
-    void setClickable();
+    void setClickable(boolean clickable);
     boolean getBool();
     void action();
 }

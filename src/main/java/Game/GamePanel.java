@@ -33,9 +33,29 @@ public class GamePanel extends JPanel implements Runnable{
     public ActionPanel acPanel = new ActionPanel(getPixel(98),getPixel(97),this);
     public Map map = new Map(this);
     public Sound sManager = new Sound();
-    public ButtonPanel settings = new ButtonPanel(width/2-getPixel(29),height/2-getPixel(5),getPixel(58),getPixel(60),2,this);
+
+    DrawableObject resultPanel = new DrawableObject() {
+        @Override
+        public void draw(Graphics2D g2, float alpha) {
+            if(visible){
+                float renderX = prevX+alpha*(x-prevX);
+                float renderY = prevY+alpha*(y-prevY);
+
+                g2.setFont(new Font("SansSerif",Font.BOLD,30));
+                FontMetrics fm = g2.getFontMetrics();
+                if(velY==0) {
+                    g2.drawString("Your Results", (getPixel(128) - (fm.stringWidth("Your Results") / 2)), y);
+                    g2.setFont(new Font("SansSerif",Font.BOLD,25));
+                    g2.drawString("You killed: "+player.monsterKills, x + getPixel(1),y + getPixel(5));
+                    g2.drawString("Rooms you cleared: "+player.roomsCleared, x + getPixel(1),y + getPixel(10));
+                    g2.drawString("???: "+ player.secret, x + getPixel(1),y + getPixel(15));
+                }
+            }
+        }
+    };
 
     DrawableObject scroll2 = new DrawableObject() {
+       public Button but;
         @Override
         public void draw(Graphics2D g2, float alpha) {
             if(visible){
@@ -43,23 +63,27 @@ public class GamePanel extends JPanel implements Runnable{
                 float renderY = prevY+alpha*(y-prevY);
 
                 g2.setColor(new Color(251, 205, 111));
-                g2.fillRect(x + getPixel(6), y - (scroll2.y - (gp.startButton.getY()+gp.startButton.getHeight())), getPixel(46), y - (gp.startButton.getY()+gp.startButton.getHeight()));
+                g2.fillRect(x + getPixel(6), y - (scroll2.y - (but.getY()+but.getHeight())), getPixel(46), y - (but.getY()+but.getHeight()));
                 g2.setColor(new Color(91, 74, 41));
-                g2.fillRect(x + getPixel(5),  y - (scroll2.y - (gp.startButton.getY()+gp.startButton.getHeight())), getPixel(1), y - (gp.startButton.getY()+gp.startButton.getHeight()));
-                g2.fillRect(x + getPixel(52), y - (scroll2.y - (gp.startButton.getY()+gp.startButton.getHeight())), getPixel(1), y - (gp.startButton.getY()+gp.startButton.getHeight()));//g2.setColor(Color.BLACK);
+                g2.fillRect(x + getPixel(5),  y - (scroll2.y - (but.getY()+but.getHeight())), getPixel(1), y - (but.getY()+but.getHeight()));
+                g2.fillRect(x + getPixel(52), y - (scroll2.y - (but.getY()+but.getHeight())), getPixel(1), y - (but.getY()+but.getHeight()));//g2.setColor(Color.BLACK);
 
                 g2.setFont(new Font("SansSerif",Font.BOLD,30));
                 FontMetrics fm = g2.getFontMetrics();
-                if(velY==0) g2.drawString("Choose Class",x+getPixel(6)+(getPixel(23)-(fm.stringWidth("Choose Class")/2)),y-gp.getPixel(63));
+                if(velY==0 && !resultBut.clickable) g2.drawString("Choose Class",x+getPixel(6)+(getPixel(23)-(fm.stringWidth("Choose Class")/2)),y-gp.getPixel(63));
                 g2.drawImage(image, (int) renderX, (int) renderY, width, height, null);
             }
         }
 
         @Override
         public void update() {
+            if(but==null){but=startButton;}
             savePrevious();
             if(visible){
-                if(y>=getPixel(107)){velY=0;}
+                if(y>=getPixel(107)){
+                   //System.out.println("Scroll2 Stoped" + player.monsterKills);
+                    velY=0;
+                }
                 this.x = (int) (this.x + velX);
                 this.y = (int) (this.y + velY);
             }
@@ -80,7 +104,7 @@ public class GamePanel extends JPanel implements Runnable{
         @Override
         public void update() {
             if(visible){
-
+                savePrevious();
                 if(y<=getPixel(27) && velY!=0){
                     velY=0;
                     panel.x = startButton.x+getPixel(6);
@@ -90,6 +114,48 @@ public class GamePanel extends JPanel implements Runnable{
 
                     panel.setVisible(true);
                     panel.enableButtons(true);
+
+                }
+                this.x = (int) (this.x + velX);
+                this.y = (int) (this.y + velY);
+            }
+        }
+    };
+
+    Button resultBut = new Button(width/2-getPixel(29),height/2-getPixel(5),getPixel(58),getPixel(11),this){
+        @Override
+        public void action() {
+            this.velY = -24;
+            startButton.velY = -24;
+            scroll2.velY = 24;
+
+            scroll2.setVisible(true);
+
+            this.displayText(null,null);
+            startGame();
+        }
+        @Override
+        public void update() {
+            if(visible){
+                savePrevious();
+                if(y<=getPixel(27) && velY!=0){
+                    //System.out.println("resultBut Stoped");
+                    velY=0;
+                    resultPanel.setVisible(true);
+                    resultPanel.x = this.x+getPixel(6);
+                    resultPanel.y = this.y+this.getHeight()+getPixel(6);
+
+                    panel.setVisible(false);
+                    panel.enableButtons(false);
+                    panel.setButtonVisible(false);
+
+                    restartB.width = getPixel(44);
+                    restartB.height = getPixel(18);
+                    restartB.image = restartB.loadImage("SignUI");
+                    restartB.setFont(30);
+                    restartB.displayText("Restart",Color.WHITE);
+                    restartB.x = x+getPixel(7);
+                    restartB.y = getPixel(88);
                 }
                 this.x = (int) (this.x + velX);
                 this.y = (int) (this.y + velY);
@@ -102,6 +168,7 @@ public class GamePanel extends JPanel implements Runnable{
         public void action() {
             //settings.setVisible(true);
             restartGame();
+            //displayWin();
         }
     };
 
@@ -141,7 +208,7 @@ public class GamePanel extends JPanel implements Runnable{
 
         startButton.displayText("Start Game",Color.WHITE);
         startButton.image = startButton.loadImage("ScrollBut");
-        startButton.setClickable();
+        startButton.setClickable(true);
         startButton.setBVisible(true);
 
         panel.setRowsColsMargin(3,1,getPixel(1),getPixel(1));
@@ -159,6 +226,7 @@ public class GamePanel extends JPanel implements Runnable{
         restartB.displayImage = true;
         restartB.image = restartB.loadImage("Cog");
 
+        resultPanel.gp = this;
         Chooser.stGp = this;
         Artifacts.gp = this;
         loadImages();
@@ -214,8 +282,9 @@ public class GamePanel extends JPanel implements Runnable{
             panel.update();
             // attacking
             takeTurns(1);
-            if(player.CheckDead() && player.name != null){
-                restartGame();
+            if(player.CheckDead() && player.name != null && player.health==0){
+                //restartGame();
+                displayWin();
             }
 
             map.checkEventCompletion();
@@ -235,11 +304,10 @@ public class GamePanel extends JPanel implements Runnable{
             dude.update();
             dude1.update();
             player.update();
-            settings.update();
 
-            startButton.savePrevious();
             startButton.update();
-
+            resultBut.update();
+            resultPanel.update();
         }
     }
 
@@ -269,10 +337,10 @@ public class GamePanel extends JPanel implements Runnable{
         panel.drawButtons(g2);
 
         startButton.draw(g2,alpha);
-        g2.setColor(Color.BLACK);
         restartB.draw(g2,alpha);
+        resultPanel.draw(g2,alpha);
+        resultBut.draw(g2,alpha);
 
-        settings.draw(g2);
         g2.dispose();
     }
 
@@ -314,7 +382,7 @@ public class GamePanel extends JPanel implements Runnable{
 
     // Components for Battle
 
-    public Entity getClothestEnemy(){
+    public Entity getClosestEnemy(){
         return enm1.visible ? enm1 : enm2.visible ? enm2 : enm3.visible ? enm3 : null;
     }
 
@@ -326,7 +394,7 @@ public class GamePanel extends JPanel implements Runnable{
                 if (but.active && but.atk>-1) {
                     but.active = false;
 
-                    Entity target = getClothestEnemy();
+                    Entity target = getClosestEnemy();
 
                     Attack at = Attack.getAttacks(player.name,but.atk);
                     acPanel.enableButtons(false);
@@ -339,6 +407,7 @@ public class GamePanel extends JPanel implements Runnable{
                         player.activateArtifacts(2);
                         if (target.CheckDead() && !enm2.visible && !enm3.visible) {
                             player.expCount++;
+                            player.monsterKills++;
                         } else {
                             turn++;
                         }
@@ -356,9 +425,6 @@ public class GamePanel extends JPanel implements Runnable{
         player.mpBonus = 0;
         player.dfBonus = 0;
         for(Artifacts art : player.ownedArt){art.active = false;}
-
-        //player.health = player.maxHealth;
-        //player.curHealth = String.valueOf(player.health);
     }
 
     public void takeTurns(int waitTime){
@@ -370,12 +436,10 @@ public class GamePanel extends JPanel implements Runnable{
                     player.activateArtifacts(0);
                     updateEffects();
                     player.activateEffect();
-                    //System.out.println("Player healthh: "+player.health + " " + player.maxHealth);
                     turn++; break;
                 case 0 :
                     updateGUI();
-
-                    playerAttack(); if(turn==1){acPanel.enableButtons(false); getClothestEnemy().activateEffect();} break;
+                    playerAttack(); if(turn==1){acPanel.enableButtons(false); getClosestEnemy().activateEffect();} break;
                 case 1 :
                     if(enm1.skipping){turn++; break;}
                     if (wait(waitTime)) { enm1.attack(player); turn++;} break;
@@ -389,6 +453,7 @@ public class GamePanel extends JPanel implements Runnable{
             }
         }else {
             event.doStaff(player);
+
         }
 
     }
@@ -453,7 +518,7 @@ public class GamePanel extends JPanel implements Runnable{
         }
         if(!enm2.effects.isEmpty()){
             for(Effects effect : enm2.effects){
-                effect.decreaseEffect(enm3);
+                effect.decreaseEffect(enm2);
             }
         }
         if(!enm3.effects.isEmpty()){
@@ -461,6 +526,36 @@ public class GamePanel extends JPanel implements Runnable{
                 effect.decreaseEffect(enm3);
             }
         }
+    }
+
+    public void displayWin(){
+        //pause = true;
+        Chooser.clear();
+        //player = new Player(this);
+        player.health = -1;
+        player.setVisible(false);
+
+        map.resetMap();
+        map.visible = false;
+        enm1.setVisible(false);
+        enm2.setVisible(false);
+        enm3.setVisible(false);
+        event = new EventStructure(this);
+        acPanel.setVisible(false);
+
+        turn = -1;
+        //scroll2.visible = false;
+
+        startButton.setPosition(width/2-getPixel(29),height/2-getPixel(5));
+        startButton.displayText("Your run ended",Color.WHITE);
+        startButton.setClickable(false);
+        startButton.setVisible(true);
+
+        scroll2.x = startButton.x;
+        scroll2.y = startButton.y;
+
+        resultBut.setVisible(true);
+        resultBut.setClickable(true);
     }
 
     public void restartGame(){
@@ -481,11 +576,20 @@ public class GamePanel extends JPanel implements Runnable{
         map.visible=false;
         turn = -1;
         scroll2.visible = false;
+        resultPanel.setVisible(false);
+        resultBut.setClickable(false);
+        resultBut.setVisible(false);
 
         startButton.setPosition(width/2-getPixel(29),height/2-getPixel(5));
         startButton.displayText("Restart Game",Color.WHITE);
-        startButton.setClickable();
+        startButton.setClickable(true);
         startButton.setVisible(true);
+
+        // = new Button(width-getPixel(16),0,getPixel(16),getPixel(16),this)
+        restartB.image = restartB.loadImage("Cog");
+        restartB.displayText = false;
+        restartB.setSize(getPixel(16),getPixel(16));
+        restartB.setPosition(width-getPixel(16),0);
 
         scroll2.x = startButton.x;
         scroll2.y = startButton.y;
@@ -495,7 +599,7 @@ public class GamePanel extends JPanel implements Runnable{
         player.ChangePos(0);
 
         pause = false;
-        startButton.setClickable();
+        startButton.setClickable(false);
 
         //startButton.visible = false;
 
@@ -530,29 +634,17 @@ public class GamePanel extends JPanel implements Runnable{
     public void updateGUI(){
         acPanel.setParameters(player.name,player.getAt(),player.getHp(),player.getMp(),player.getDf());
         acPanel.enableButtons(true);
-        //player.curHealth = String.valueOf(player.health);
 
     }
 
     public void updatePos(){
         double mlt = pixelMult==6? 0.8 : 1.25;
         startButton.updateSIZE(mlt);
-        //startButton.setPosition((int) (startButton.x*mlt), (int) (startButton.y*mlt));
-        //startButton.setSize((int) (startButton.width*mlt), (int) (startButton.height*mlt));
         panel.updateSIZE(mlt);
-        //panel.setPos((int) (panel.x*mlt), (int) (panel.y*mlt));
         panel.setButtonsSize(getPixel(44),getPixel(18));
         panel.updateButPos();
         scroll2.updateSIZE(mlt);
-//        scroll2.x = (int) (scroll2.x * mlt);
-//        scroll2.y = (int) (scroll2.y * mlt);
-//        scroll2.width = (int) (scroll2.width * mlt);
-//        scroll2.height = (int) (scroll2.height * mlt);
         map.updateSIZE(mlt);
-//        map.x = (int) (map.x * mlt);
-//        map.y = (int) (map.y * mlt);
-//        map.width = (int) (map.width * mlt);
-//        map.height = (int) (map.height * mlt);
         acPanel.updateSIZE(mlt);
         acPanel.panel.updateSIZE(mlt);
         acPanel.panel.setButtonsSize(getPixel(23),getPixel(8));
@@ -568,6 +660,8 @@ public class GamePanel extends JPanel implements Runnable{
         enm2.updateSIZE(mlt);
         enm3.updateSIZE(mlt);
         restartB.updateSIZE(mlt);
+        resultBut.updateSIZE(mlt);
+        resultPanel.updateSIZE(mlt);
     }
 
     public void fulScr(JFrame fr){

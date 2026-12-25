@@ -90,13 +90,22 @@ public class Effects extends DrawableObject {
     public void decreaseEffect(Entity entity){
         duration--;
         if(duration<=0){
-            switch (effect){
-                case "Health"    : entity.health +=power; break;
-                case "MaxHealth" : entity.hpBonus+=power; break;
-                case "Attack"    : entity.atBonus+=power; break;
-                case "Defence"   : entity.dfBonus+=power; break;
-                case "Mana"      : entity.mpBonus+=power; break;
-                case "Freeze"    : entity.skipping=false; break;
+            if (this.curType == Attack.AttackType.BUFF){
+                switch (effect){
+                    case "MaxHealth" : entity.hpBonus-=power; break;
+                    case "Attack"    : entity.atBonus-=power; break;
+                    case "Defence"   : entity.dfBonus-=power; break;
+                    case "Mana"      : entity.mpBonus-=power; break;
+                    case "Freeze"    : entity.skipping=false; break;
+                }
+            }else{
+                switch (effect){
+                    case "MaxHealth" : entity.hpBonus+=power; break;
+                    case "Attack"    : entity.atBonus+=power; break;
+                    case "Defence"   : entity.dfBonus+=power; break;
+                    case "Mana"      : entity.mpBonus+=power; break;
+                    case "Freeze"    : entity.skipping=false; break;
+                }
             }
             entity.effectIm=null;
             entity.effects.remove(this);

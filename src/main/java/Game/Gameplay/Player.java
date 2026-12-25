@@ -8,8 +8,7 @@ import java.util.List;
 
 public class Player extends Entity{
      public List<Artifacts> ownedArt = new ArrayList<>();
-     int coins;
-     String coinCount = "Coins: "+coins;
+     public int monsterKills,roomsCleared,secret;
 
     public Player(GamePanel gp) {
         super(gp);

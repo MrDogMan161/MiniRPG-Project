@@ -230,6 +230,8 @@ public class Map extends DrawableObject {
             path1.clickable = true;
             path2.visible = true;
             path2.clickable = true;
+        }else if(currentFloor>=15){
+           // do nothing
         }else {
             //System.out.println("Check next");
             checkNextRoom();
@@ -332,17 +334,20 @@ public class Map extends DrawableObject {
 
     public void checkEventCompletion(){
         if(currentFloor==-1){return;}
-        if(currentFloor>=15 && !gp.enm1.visible && !gp.enm2.visible && !gp.enm3.visible){gp.player.health=0; return;}
+        if(currentFloor>=15 && !gp.enm1.visible && !gp.enm2.visible && !gp.enm3.visible){
+            //gp.displayWin();
+            gp.player.health=0;
+            return;}
         switch (getCurEvent()){
-            case 1 :  if(!gp.enm1.visible && !gp.enm2.visible && !gp.enm3.visible && Chooser.choserList.isEmpty() && gp.player.curAnim.isEmpty()){ showMap();} break;
-            case 2,3,4 :  if(!gp.event.visible && Chooser.choserList.isEmpty()){ if(waiter.wait(1)){showMap();} } break;
+            case 1 :  if(!gp.enm1.visible && !gp.enm2.visible && !gp.enm3.visible && Chooser.chooserList.isEmpty() && gp.player.curAnim.isEmpty()){ showMap();} break;
+            case 2,3,4 :  if(!gp.event.visible && Chooser.chooserList.isEmpty()){ if(waiter.wait(1)){showMap();} } break;
         }
     }
 
     public void resetMap(){
         currentRoom = -1;
         currentFloor= -1;
-        path = new int[15][7][4];
+        path = new int[15][8][4];
     }
     public int[] getCurRoom(){return path[currentFloor][currentRoom-1];}
     public int getCurEvent(){return currentFloor<15 ? path[currentFloor][currentRoom-1][3] : 1;}

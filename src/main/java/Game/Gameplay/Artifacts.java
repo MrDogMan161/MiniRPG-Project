@@ -11,6 +11,7 @@ public class Artifacts extends DrawableObject {
     double hpBonus,atBonus,dfBonus,mpBonus;
     int id;
     public static GamePanel gp;
+    Random rng = new Random();
 
     Artifacts(){}
     Artifacts(String name,double health,double attack,double defence,double mana, boolean fOs ,int id){
@@ -201,19 +202,19 @@ public class Artifacts extends DrawableObject {
                 gp.player.powBonus += (atBonus-1);
                 break;
             case 12 :
-                gp.getClothestEnemy().getHurt(1, Attack.AttackType.MAGIC); break;
+                gp.getClosestEnemy().getHurt(1, Attack.AttackType.MAGIC); break;
             case 14 :
                 gp.player.atBonus+=(gp.player.getHp()-gp.player.health)/2; break;
             case 15 :
-                gp.getClothestEnemy().effects.add(Effects.getEffect("Fire",1)); break;
+                gp.getClosestEnemy().effects.add(Effects.getEffect("Fire",1)); break;
             case 16 :
-                gp.getClothestEnemy().effects.add(Effects.getEffect("Freeze",1)); break;
+                gp.getClosestEnemy().effects.add(Effects.getEffect("Freeze",1)); break;
             case 18 :
                 gp.player.mana++;
                 break;
             case 20 :
                 active = true;
-                gp.getClothestEnemy().dfBonus--;
+                gp.getClosestEnemy().dfBonus--;
                 break;
             default:
                 active = true;
@@ -265,7 +266,7 @@ public class Artifacts extends DrawableObject {
 
     public boolean checkAfterAt(){
         return switch (id){
-            case 6  -> gp.getClothestEnemy().health <=0;
+            case 6  -> gp.getClosestEnemy()!=null && gp.getClosestEnemy().health <=0;
             case 15,16 -> getRandom(10);
 
 
@@ -285,6 +286,6 @@ public class Artifacts extends DrawableObject {
     }
 
     public boolean getRandom(int chance){
-        return new Random().nextInt(chance) == 1;
+        return rng.nextInt(chance) == 1;
     }
 }

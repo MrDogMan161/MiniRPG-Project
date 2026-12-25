@@ -20,7 +20,7 @@ public class Entity extends DrawableObject {
     double deg;
     int pos,barWidth,barHeight,shadowWidth,shadowHeight;
     double powBonus = 1;
-    public String name ,curAnim , curHealth="",lastDam;
+    public String name ,curAnim="" , curHealth="",lastDam;
     Image healthBar,shadow,effectIm;
     public boolean mirrored;
     boolean playAnim;
@@ -42,9 +42,10 @@ public class Entity extends DrawableObject {
     }
 
     public void update(){
+        savePrevious();
         this.x += velX;
         this.y += velY;
-        savePrevious();
+
 
         barWidth     = (int) (healthBar.getWidth(null) * gp.pixelMult);
         barHeight    = (int) (healthBar.getHeight(null) * gp.pixelMult);
@@ -72,9 +73,9 @@ public class Entity extends DrawableObject {
                 g2.drawImage(shadow, x+gp.getPixel(1), (int) (y+gp.getPixel(16)-((double) shadowHeight /2)-gp.getPixel(1)),shadowWidth,shadowHeight,null);
 
                 g2.setColor(Color.RED);
-                g2.fillRect(x+gp.getPixel(5), y-gp.getPixel(5), (int)((double)health/maxHealth*gp.getPixel(10)), gp.getPixel(2));
+                g2.fillRect(x+gp.getPixel(5), y-gp.getPixel(5), (int)((double)health/getHp()*gp.getPixel(10)), gp.getPixel(2));
                 g2.setColor(Color.BLUE);
-                g2.fillRect(x+gp.getPixel(5), y-gp.getPixel(3), (int)((double)mana/maxMana*gp.getPixel(10)), gp.getPixel(2));
+                g2.fillRect(x+gp.getPixel(5), y-gp.getPixel(3), (int)((double)mana/getMp()*gp.getPixel(10)), gp.getPixel(2));
                 g2.drawImage(healthBar,x,y-barHeight-gp.getPixel(1),barWidth,barHeight,null);
 
                 if(floatingDam){
@@ -128,7 +129,7 @@ public class Entity extends DrawableObject {
         switch (name){
             case "Warrior"     : attack = 2  ; maxHealth = 10; maxMana = 5   ; break;
             case "Mage"        : attack = 1  ; maxHealth = 8 ; maxMana = 12  ; break;
-            case "Archer"      : attack = 1  ; maxHealth = 9 ; maxMana = 8   ; break;
+            case "Archer"      : attack = 1  ; maxHealth = 1 ; maxMana = 8   ; break;
 
             case "Zombie"      : attack = 1  ; maxHealth = 6 ; maxMana = 3   ; weakness= new Attack.AttackType[]{Attack.AttackType.FIRE, Attack.AttackType.HOLY}; break;
             case "Skeleton"    : attack = 1  ; maxHealth = 5 ; maxMana = 3   ; weakness= new Attack.AttackType[]{Attack.AttackType.FIRE, Attack.AttackType.HOLY};  break;
@@ -209,11 +210,11 @@ public class Entity extends DrawableObject {
     public void attack(Entity target){
         // new Random().nextInt
         if(this.CheckDead()){return;}
-        if(this.mana==maxMana){skWeight=-1;} // if full mana then no skip
-        if(this.health<=this.maxHealth*0.2){atWeight-=2;skWeight-=2;} // if 20% hp then more chance to use block
-        if(this.mana<Attack.getAttacks(this.name,0).manaUse){atWeight=-1;skWeight-=1;} // if no mana then no attack and skip or block
+        if(this.mana==maxMana){skWeight=-1;atWeight=10;} // if full mana then no skip
+        if(this.mana<Attack.getAttacks(this.name,0).manaUse){atWeight=-1;skWeight=10;} // if no mana then no attack and skip or block
 
-        int turn = new Random().nextInt(10); // 0-7 - Attack, 8 - Block, 9 - Skip
+        Random rng = new Random();
+        int turn = rng.nextInt(10); // 0-7 - Attack, 8 - Block, 9 - Skip
         gp.sManager.setClip(0);
         gp.sManager.playSE();
         if(turn <= atWeight){
@@ -223,7 +224,7 @@ public class Entity extends DrawableObject {
             int rn, atNum=4;
 
             do{
-                rn = atNum==0? 0 : new Random().nextInt(atNum);
+                rn = atNum==0? 0 : rng.nextInt(atNum);
                 if(attacks[rn]==null){atNum=rn-1;}
                 at = attacks[rn]!=null ? Attack.getAttacks(this.name, attacks[rn]) : null;
                 if(at!=null && at.manaUse>mana){atNum = rn-1;}
@@ -239,20 +240,6 @@ public class Entity extends DrawableObject {
             // skip
         }
 
-//        if(this.mana>=Attack.getAttacks(this.name,0).manaUse) {
-//            Attack at;
-//            int rn;
-//
-//            do{
-//                rn = new Random().nextInt(4);
-//                at = attacks[rn]!=null ? Attack.getAttacks(this.name, attacks[rn]) : null;
-//            } while (attacks[rn]==null && at==null || at!=null && at.manaUse > mana );
-//
-//            playAnimation("Attack");
-//            at.doAttack(this, target);
-//        }else if(!this.CheckDead()){
-//            this.mana += Attack.getAttacks(this.name,0).manaUse;
-//        }
     }
 
     public void doAnimation(){
@@ -381,9 +368,10 @@ public class Entity extends DrawableObject {
 
     public void ChangePos(int pos){
         this.pos = pos;
+        savePrevious();
         x = getPosX(pos);
         y = getPosY(pos);
-        savePrevious();
+
     }
 
     public static String getEnemy(int tier){

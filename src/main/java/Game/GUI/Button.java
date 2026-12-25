@@ -117,7 +117,7 @@ public class Button extends DrawableObject implements IClickable {
         if(haveImage()) {displayImage = true;}
     }
     public void setFont(int f){this.font = f;};
-    public void setClickable(){this.clickable = !this.clickable;}
+    public void setClickable(boolean clickable){this.clickable = clickable;}
     public boolean getClickable(){return clickable;}
     public boolean getBool(){return active;}
 }

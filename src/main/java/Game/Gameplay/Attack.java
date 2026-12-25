@@ -50,7 +50,7 @@ public class Attack {
     // an Actual Game.Attack method
     public void doAttack(Entity user,Entity enemy){
         if(user.CheckDead()){return;}
-        if(user.getClass().getSimpleName().equals("Player") ){((Player)user).activateArtifacts(1);}
+        //if(user instanceof Player player ){player.activateArtifacts(1);}
         if(user.mana<manaUse){return;}
         if(this.curType == AttackType.SPEC){
             switch (this.name){
@@ -63,8 +63,9 @@ public class Attack {
 
         if(effect!=null && !effect.isEmpty()) { doEffect(this.curType == AttackType.BUFF ? user : enemy ); }
         if(this.power>0){
-            if(user.getClass().getName().equals("Player")){((Player)user).activateArtifacts(1);}
-            if(enemy.getClass().getName().equals("Player")){((Player)enemy).activateArtifacts(3);}
+            if(user instanceof Player player){player.activateArtifacts(1);} // before attack
+            if(enemy instanceof  Player player){player.activateArtifacts(3);} // on damaged
+
             int rngDam =  new Random().nextInt((user.getAt()/2),user.getAt());
             double dam = (((this.power*user.powBonus) + rngDam )- enemy.getDf());
             user.powBonus = 1;
@@ -83,7 +84,7 @@ public class Attack {
          switch (name){
              case "Warrior" :
                  switch (num) {
-                     case 0 : toReturn = new Attack("Sword Slash", AttackType.MELEE, 1, 1,  "", 0); break;
+                     case 0 : toReturn = new Attack("Sword Slash", AttackType.MELEE, 1, 0,  "", 0); break;
 
                      // 0,1,2,3 - attack by default
                      case 4 : toReturn = new Attack("Fire Slash",  AttackType.FIRE, 1, 1,  "Fire", 2); break;
