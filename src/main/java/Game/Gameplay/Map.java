@@ -15,7 +15,7 @@ public class Map extends DrawableObject {
     int[][][] path = new int[15][8][4]; // 0,1,2 connected points; 3 - value
     public int currentRoom = -1,currentFloor = -1;
     Button path1,path2,path3;
-    Waiter waiter = new Waiter();
+    Waiter waiter = new Waiter(), waiter2 = new Waiter();
     int start1,start2;
     // Chance for room to appear
     int mRoom = 45;
@@ -51,7 +51,6 @@ public class Map extends DrawableObject {
 
     public void update(){
         if(gp.kH.dragToX!=0 && gp.kH.dragToY!= 0) {
-
             offsetX += offsetX+(gp.kH.dragToX - gp.kH.curX)/5>1100 || offsetX+(gp.kH.dragToX - gp.kH.curX)/5<-2000 ? 0 : (gp.kH.dragToX - gp.kH.curX)/5;
             offsetY += offsetY+(gp.kH.dragToY - gp.kH.curY)/5<-700 || offsetY+(gp.kH.dragToY - gp.kH.curY)/5> 450 ? 0 : (gp.kH.dragToY - gp.kH.curY)/5;
         }

@@ -52,7 +52,7 @@ public class Chooser extends DrawableObject {
                 //System.out.println("ID is: " + id);
                 Attack at;
                 do{
-                    at = Attack.getAttacks(stGp.player.name,new Random().nextInt(4,8));
+                    at = Attack.getAttacks(stGp.player.name,id);
                 }while (at==null);
 
                 this.title = "New Skill";

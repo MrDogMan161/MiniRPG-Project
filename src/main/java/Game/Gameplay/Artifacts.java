@@ -197,7 +197,7 @@ public class Artifacts extends DrawableObject {
                 //System.out.println("Lucky");
                 gp.player.lastDam = "Lucky";
                 gp.player.floatingDam = true;
-                gp.sManager.setClip(3);
+                gp.sManager.setClip(2);
                 gp.sManager.playSE();
                 gp.player.powBonus += (atBonus-1);
                 break;

@@ -200,7 +200,7 @@ public class Entity extends DrawableObject {
         gp.sManager.setClip(1);
         gp.sManager.playSE();
         health = (int) (health - Math.max(damage, 0));
-        curHealth = String.valueOf(getHp());
+        curHealth = String.valueOf(health);
         lastDam = damage>0? "-" + (int)damage : "0";
         floatingDam = true;
     }

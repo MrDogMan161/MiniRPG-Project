@@ -51,19 +51,19 @@ public class KeyHandler implements KeyListener, MouseListener,MouseMotionListene
 
     @Override
     public void mouseClicked(MouseEvent e) {
-        lMousePressed = true;
+
     }
 
     @Override
     public void mousePressed(MouseEvent e) {
-
+        lMousePressed = true;
     }
 
     @Override
     public void mouseReleased(MouseEvent e) {
         lastPressX = e.getX();
         lastPressY = e.getY();
-        lMousePressed = false;
+        //lMousePressed = false;
         dragToX=0;
         dragToY=0;
     }
