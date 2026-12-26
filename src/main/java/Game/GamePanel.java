@@ -38,9 +38,6 @@ public class GamePanel extends JPanel implements Runnable{
         @Override
         public void draw(Graphics2D g2, float alpha) {
             if(visible){
-                float renderX = prevX+alpha*(x-prevX);
-                float renderY = prevY+alpha*(y-prevY);
-
                 g2.setFont(new Font("SansSerif",Font.BOLD,30));
                 FontMetrics fm = g2.getFontMetrics();
                 if(velY==0) {

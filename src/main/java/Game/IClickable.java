@@ -9,6 +9,6 @@ public interface IClickable {
     int getHeight();
     boolean getClickable();
     void setClickable(boolean clickable);
-    boolean getBool();
+    boolean isActive();
     void action();
 }
