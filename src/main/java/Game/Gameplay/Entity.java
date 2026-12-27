@@ -129,7 +129,7 @@ public class Entity extends DrawableObject {
         switch (name){
             case "Warrior"     : attack = 2  ; maxHealth = 10; maxMana = 5   ; break;
             case "Mage"        : attack = 1  ; maxHealth = 8 ; maxMana = 12  ; break;
-            case "Archer"      : attack = 1  ; maxHealth = 1 ; maxMana = 8   ; break;
+            case "Archer"      : attack = 1  ; maxHealth = 9 ; maxMana = 8   ; break;
 
             case "Zombie"      : attack = 1  ; maxHealth = 6 ; maxMana = 3   ; weakness= new Attack.AttackType[]{Attack.AttackType.FIRE, Attack.AttackType.HOLY}; break;
             case "Skeleton"    : attack = 1  ; maxHealth = 5 ; maxMana = 3   ; weakness= new Attack.AttackType[]{Attack.AttackType.FIRE, Attack.AttackType.HOLY};  break;
