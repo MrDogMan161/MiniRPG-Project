@@ -274,7 +274,6 @@ public class GamePanel extends JPanel implements Runnable{
             fulScr(fr);
         }
 
-
         if(!pause){
             panel.update();
             // attacking

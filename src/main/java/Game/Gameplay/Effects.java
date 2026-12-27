@@ -30,9 +30,9 @@ public class Effects extends DrawableObject {
 
         return switch (type){
             case "Poison" -> new Effects(Attack.AttackType.POISON,level,3,"Attack");
-            case "Holy"   -> new Effects(Attack.AttackType.HOLY,  level,3,"Defence");
-            case "Dark"   -> new Effects(Attack.AttackType.DARK,  level,3,"MaxHealth");
-            case "Ground" -> new Effects(Attack.AttackType.GROUND,level,3,"Defence");
+            //case "Holy"   -> new Effects(Attack.AttackType.HOLY,  level,3,"Defence");
+            //case "Dark"   -> new Effects(Attack.AttackType.DARK,  level,3,"MaxHealth");
+            //case "Ground" -> new Effects(Attack.AttackType.GROUND,level,3,"Defence");
 
             case "Fire"   -> new Effects(Attack.AttackType.FIRE,  level,3,"Fire");
             case "Freeze" -> new Effects(Attack.AttackType.WATER, level,3,"Freeze");
@@ -68,6 +68,7 @@ public class Effects extends DrawableObject {
 
                 case "Fire"      : entity.loadEffect("Fire"); entity.health -=power; break;
                 case "Freeze"    : entity.loadEffect("Freeze"); entity.skipping=true; break;
+                //case "Poison"    : entity.loadEffect("Freeze"); entity.skipping=true; break;
 
             }
 

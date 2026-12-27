@@ -32,7 +32,6 @@ public class Attack {
                 target.floatingDam = true;
                 break;
 
-
             default:
                 if(target.hasEffectOf(effect)){break;}
                 target.effects.add(Effects.createEffect(curType==AttackType.DEBUFF? "Debuff" : "Buff",effect,effectPower,3));
@@ -110,8 +109,9 @@ public class Attack {
                      case 0 : toReturn = new Attack("Arrow Shot",   AttackType.RANGE,2,1,"",0); break;
                      // 0,1,2,3 - attack by default
                      case 4 : toReturn = new Attack("Precise Shot", AttackType.RANGE,6,3,"",0); break;
-                     case 5 : toReturn = new Attack("Triple Shot",  AttackType.RANGE,8,8,"",0); break;
+                     case 5 : toReturn = new Attack("Poison Arrow", AttackType.POISON,0,3,"Poison",1); break;
                      case 6 : toReturn = new Attack("Debuff",       AttackType.DEBUFF,0,5,"Attack",-1); break;
+                     case 7 : toReturn = new Attack("Triple Shot",  AttackType.RANGE,8,8,"",0); break;
 
                      default : break;
                  } break;
