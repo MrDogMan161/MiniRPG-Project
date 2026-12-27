@@ -50,11 +50,7 @@ public class Chooser extends DrawableObject {
         switch (event){
             case "Skill" :
                 //System.out.println("ID is: " + id);
-                Attack at;
-                do{
-                    at = Attack.getAttacks(stGp.player.name,id);
-                }while (at==null);
-
+                Attack at =  Attack.getAttacks(stGp.player.name,id);
                 this.title = "New Skill";
                 this.name = at.name;
                 this.description = "Type: " +at.curType + " Damage: " + at.power + " ManaUse: " + at.manaUse + (at.effect!=null && !at.effect.isEmpty()?" Effect: "+at.effect : "");

@@ -214,7 +214,7 @@ public class Entity extends DrawableObject {
         if(this.mana<Attack.getAttacks(this.name,0).manaUse){atWeight=-1;skWeight=10;} // if no mana then no attack and skip or block
 
         Random rng = new Random();
-        int turn = rng.nextInt(10); // 0-7 - Attack, 8 - Block, 9 - Skip
+        int turn = rng.nextInt(10); // 0-7 - Attack, 8-9 - Skip
         gp.sManager.setClip(0);
         gp.sManager.playSE();
         if(turn <= atWeight){
@@ -227,7 +227,7 @@ public class Entity extends DrawableObject {
                 rn = atNum==0? 0 : rng.nextInt(atNum);
                 if(attacks[rn]==null){atNum=rn-1;}
                 at = attacks[rn]!=null ? Attack.getAttacks(this.name, attacks[rn]) : null;
-                if(at!=null && at.manaUse>mana){atNum = rn-1;}
+                if(at!=null && at.manaUse>mana){atNum = rn-1;at=null;}
 
             } while (attacks[rn]==null && at==null);
 
@@ -236,6 +236,8 @@ public class Entity extends DrawableObject {
             // attack
         }else if(turn <= skWeight){
             resetWeights();
+            this.lastDam = "Skip";
+            this.floatingDam = true;
             this.mana = Math.min(this.mana+Attack.getAttacks(this.name,0).manaUse,this.maxMana);
             // skip
         }

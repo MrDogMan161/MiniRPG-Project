@@ -191,7 +191,7 @@ public class Artifacts extends DrawableObject {
             case 6 :
                 //gp.player.health += 2;// helmet
                 gp.player.health = Math.min(gp.player.health + 2, gp.player.maxHealth);
-                gp.player.curHealth =  String.valueOf(gp.player.health);
+                gp.player.curHealth =  String.valueOf(Math.min(gp.player.health,gp.player.getHp()));
                 break;
             case 10,11:
                 //System.out.println("Lucky");
@@ -210,7 +210,7 @@ public class Artifacts extends DrawableObject {
             case 16 :
                 gp.getClosestEnemy().effects.add(Effects.getEffect("Freeze",1)); break;
             case 18 :
-                gp.player.mana++;
+                gp.player.mana = Math.min(gp.player.mana++,gp.player.getMp());
                 break;
             case 20 :
                 active = true;
